@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Email Generator | AI Powered</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            background: #0f172a;
+            background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                              radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        /* Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 350px 1fr 350px;
+            height: 100vh;
+            gap: 0;
+        }
+
+        /* Sidebar & Panels */
+        .panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .panel-right {
+            border-right: none;
+            border-left: 1px solid var(--glass-border);
+        }
+
+        .main-content {
+            padding: 2.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5 {
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form Controls */
+        .form-label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+            color: white;
+        }
+
+        .form-select option {
+            background: #1e293b;
+            color: white;
+        }
+
+        /* Buttons */
+        .btn-primary-custom {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem;
+            font-weight: 700;
+            color: white;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary-custom {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary-custom:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Output Card */
+        .output-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .output-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .output-body {
+            padding: 2rem;
+            overflow-y: auto;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            white-space: pre-line;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* History Items */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+
+        .history-topic {
+            font-weight: 700;
+            font-size: 0.9375rem;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Utility */
+        .badge-tone {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            opacity: 0.4;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 320px 1fr;
+            }
+            .panel-right {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <!-- LEFT PANEL: GENERATOR -->
+        <aside class="panel">
+            <div class="mb-5">
+                <h3 class="mb-1"><i class="fa-solid fa-wand-magic-sparkles me-2 text-primary"></i>SmartEmail</h3>
+                <p class="small text-secondary">AI-Powered Email Assistant</p>
+            </div>
+
+            <div class="section-title">
+                <i class="fa-solid fa-sliders"></i> Configuration
+            </div>
+
+            <form id="emailForm">
+                <div class="mb-4">
+                    <label class="form-label mb-2">Email Topic</label>
+                    <textarea class="form-control" id="topic" rows="3" required placeholder="What is the email about? (e.g., Requesting a meeting to discuss project X)"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label mb-2">Tone of Voice</label>
+                    <select class="form-select" id="tone" required>
+                        <option value="Professional">Professional</option>
+                        <option value="Friendly">Friendly</option>
+                        <option value="Casual">Casual</option>
+                        <option value="Urgent">Urgent</option>
+                        <option value="Apologetic">Apologetic</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label mb-2">Output Language</label>
+                    <select class="form-select" id="language" required>
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="it">Italian</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom w-100 py-3" id="generateBtn">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span id="btnText">Generate Email</span>
+                    <span class="spinner-border spinner-border-sm d-none" id="spinner"></span>
+                </button>
+            </form>
+
+            <div class="mt-auto pt-4 border-top border-white border-opacity-10">
+                <p class="small text-secondary mb-0"><i class="fa-solid fa-shield-halved me-1"></i> Powered by Groq AI</p>
+            </div>
+        </aside>
+
+        <!-- CENTER PANEL: OUTPUT -->
+        <main class="main-content">
+            <div class="section-title">
+                <i class="fa-solid fa-file-pen"></i> Draft Generation
+            </div>
+
+            <div class="output-card animate-fade">
+                <div id="outputContainer" class="d-none d-flex h-100 flex-column">
+                    <div class="output-header">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="fa-solid fa-envelope-open-text text-primary fs-4"></i>
+                            <div>
+                                <h5 class="mb-0" id="displaySubject">No Subject</h5>
+                                <div class="small text-secondary mt-1">
+                                    Generated at <span id="displayTime"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-secondary-custom" id="copyBtn">
+                                <i class="fa-solid fa-copy me-1"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="output-body" id="displayBody">
+                        Your generated email will appear here...
+                    </div>
+                    <div class="p-3 border-top border-white border-opacity-10 small text-secondary d-flex justify-content-between">
+                        <span><i class="fa-solid fa-microchip me-1"></i> Llama 3.1 8B</span>
+                        <span id="displayMeta"></span>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state">
+                    <i class="fa-solid fa-envelope-circle-check"></i>
+                    <h4>Ready to Generate</h4>
+                    <p>Enter a topic and configuration on the left to start.</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorState" class="empty-state d-none text-danger opacity-100">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <h4>Generation Failed</h4>
+                    <p id="errorMessage">Something went wrong. Please try again.</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT PANEL: HISTORY -->
+        <aside class="panel panel-right">
+            <div class="section-title">
+                <i class="fa-solid fa-clock-rotate-left"></i> Recent History
+            </div>
+
+            <div class="history-list" id="historyList">
+                <!-- History items loaded here -->
+                <div class="text-center py-5 opacity-50">
+                    <div class="spinner-border spinner-border-sm mb-2"></div>
+                    <p class="small">Loading history...</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+// @ts-check
+
+/**
+ * @typedef {Object} HistoryItem
+ * @property {string} id
+ * @property {string} topic
+ * @property {string} tone
+ * @property {string} language
+ * @property {string} subject
+ * @property {string} createdAt
+ */
+
+/**
+ * @typedef {Object} GenerateEmailResponse
+ * @property {string} subject
+ * @property {string} body
+ * @property {string} historyId
+ * @property {string} createdAt
+ * @property {boolean} isCached
+ */
+
+/**
+ * @typedef {Window & typeof globalThis & {
+ *   loadHistoryDetail: (id: string) => void
+ * }} AppWindow
+ */
+
+/** @type {AppWindow} */
+const appWindow = window;
+
+// DOM Elements
+/** @type {any} */
+const emailForm = document.getElementById('emailForm');
+/** @type {any} */
+const generateBtn = document.getElementById('generateBtn');
+/** @type {any} */
+const btnText = document.getElementById('btnText');
+/** @type {any} */
+const spinner = document.getElementById('spinner');
+
+/** @type {any} */
+const outputContainer = document.getElementById('outputContainer');
+/** @type {any} */
+const emptyState = document.getElementById('emptyState');
+/** @type {any} */
+const errorState = document.getElementById('errorState');
+/** @type {any} */
+const errorMessage = document.getElementById('errorMessage');
+
+/** @type {any} */
+const displaySubject = document.getElementById('displaySubject');
+/** @type {any} */
+const displayBody = document.getElementById('displayBody');
+/** @type {any} */
+const displayTime = document.getElementById('displayTime');
+/** @type {any} */
+const displayMeta = document.getElementById('displayMeta');
+
+/** @type {any} */
+const historyList = document.getElementById('historyList');
+/** @type {any} */
+const copyBtn = document.getElementById('copyBtn');
+
+// Input Elements
+/** @type {any} */
+const topicEl = document.getElementById('topic');
+/** @type {any} */
+const toneEl = document.getElementById('tone');
+/** @type {any} */
+const languageEl = document.getElementById('language');
+
+/**
+ * Loading state
+ * @param {boolean} isLoading
+ */
+function setLoading(isLoading) {
+    if (generateBtn) generateBtn.disabled = isLoading;
+    if (btnText) btnText.classList.toggle('d-none', isLoading);
+    if (spinner) spinner.classList.toggle('d-none', !isLoading);
+}
+
+/**
+ * UI state switch
+ * @param {string} state
+ */
+function showState(state) {
+    if (outputContainer) outputContainer.classList.add('d-none');
+    if (emptyState) emptyState.classList.add('d-none');
+    if (errorState) errorState.classList.add('d-none');
+
+    if (state === 'output' && outputContainer) outputContainer.classList.remove('d-none');
+    if (state === 'error' && errorState) errorState.classList.remove('d-none');
+    if (state === 'empty' && emptyState) emptyState.classList.remove('d-none');
+}
+
+/**
+ * Display result
+ * @param {GenerateEmailResponse} data
+ */
+function displayResult(data) {
+    if (displaySubject) displaySubject.textContent = data.subject || 'No Subject';
+    if (displayBody) displayBody.textContent = data.body;
+    if (displayTime) displayTime.textContent = new Date(data.createdAt).toLocaleTimeString();
+
+    if (displayMeta) {
+        const shortId = data.historyId ? data.historyId.split('-')[0] : '...';
+        displayMeta.textContent = `ID: ${shortId}... | Cached: ${data.isCached ? 'Yes' : 'No'}`;
+    }
+
+    showState('output');
+}
+
+/** Load history */
+async function loadHistory() {
+    try {
+        const response = await fetch('/api/email/history?pageSize=10');
+        const data = await response.json();
+        renderHistory(data.items);
+    } catch {
+        if (historyList) {
+            historyList.innerHTML = '<div class="small text-danger">Failed to load history</div>';
+        }
+    }
+}
+
+/**
+ * Render history
+ * @param {HistoryItem[]} items
+ */
+function renderHistory(items) {
+    if (!historyList) return;
+
+    if (!items || items.length === 0) {
+        historyList.innerHTML = '<div class="small text-secondary text-center py-4">No history yet</div>';
+        return;
+    }
+
+    historyList.innerHTML = items.map(item => `
+        <div class="history-item animate-fade"
+             onclick="loadHistoryDetail('${item.id}')">
+            <div class="history-topic">${item.topic}</div>
+            <div class="history-meta">
+                <span class="badge-tone">${item.tone}</span>
+                <span>${new Date(item.createdAt).toLocaleDateString()}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+/**
+ * Load detail
+ * @param {string} id
+ */
+async function loadHistoryDetail(id) {
+    setLoading(true);
+
+    try {
+        const response = await fetch(`/api/email/history/${id}`);
+        if (!response.ok) throw new Error('Failed to load history detail');
+
+        const data = await response.json();
+        displayResult(data);
+
+        document.querySelectorAll('.history-item').forEach(el => {
+            /** @type {any} */
+            const htmlEl = el;
+            htmlEl.style.borderColor = 'var(--glass-border)';
+        });
+
+        /** @type {any} */
+        const activeEl = document.querySelector(`[onclick="loadHistoryDetail('${id}')"]`);
+
+        if (activeEl) activeEl.style.borderColor = '#6366f1';
+
+    } catch (err) {
+        if (errorMessage) {
+            errorMessage.textContent =
+                err instanceof Error ? err.message : 'An unknown error occurred';
+        }
+        showState('error');
+    } finally {
+        setLoading(false);
+    }
+}
+
+// expose globally (NO ERROR VERSION)
+appWindow.loadHistoryDetail = loadHistoryDetail;
+
+// Events
+document.addEventListener('DOMContentLoaded', loadHistory);
+
+if (emailForm) {
+    emailForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        setLoading(true);
+        showState('none');
+
+        const payload = {
+            topic: topicEl ? topicEl.value : '',
+            tone: toneEl ? toneEl.value : '',
+            language: languageEl ? languageEl.value : ''
+        };
+
+        try {
+            const response = await fetch('/api/email/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.title || 'Failed to generate email');
+            }
+
+            const data = await response.json();
+            displayResult(data);
+            loadHistory();
+
+        } catch (err) {
+            if (errorMessage) {
+                errorMessage.textContent =
+                    err instanceof Error ? err.message : 'An unknown error occurred';
+            }
+            showState('error');
+        } finally {
+            setLoading(false);
+        }
+    });
+}
+
+// Copy button
+if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+        const subject = displaySubject?.textContent || 'No Subject';
+        const body = displayBody?.textContent || '';
+        const text = `Subject: ${subject}\n\n${body}`;
+
+        navigator.clipboard.writeText(text).then(() => {
+            const original = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Copied!';
+            copyBtn.classList.replace('btn-secondary-custom', 'btn-success');
+
+            setTimeout(() => {
+                copyBtn.innerHTML = original;
+                copyBtn.classList.replace('btn-success', 'btn-secondary-custom');
+            }, 2000);
+        });
+    });
+}
+    </script>
+</body>
+</html>
